@@ -30,3 +30,11 @@ h2 { font-size:22px; margin:28px 0 12px; }
 .btn.primary { background:#251f21; color:#fff; border-color:#251f21; }
 .hint { color:var(--ink2); font-size:14px; }
 footer { text-align:center; color:var(--ink2); padding:20px; }
+
+.acct{max-width:640px;margin:8px auto 0;padding:0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:14px;flex-wrap:wrap}
+.link{background:none;border:0;color:#c0392b;text-decoration:underline;font:inherit;cursor:pointer;padding:8px 0}
+.form,.authf{display:flex;flex-direction:column;gap:10px;width:100%}
+.form label{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.form input,.form textarea,.authf input{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px}
+.err{color:#b00020;margin:0}
+#done{text-align:center}
