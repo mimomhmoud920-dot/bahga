@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بهجة | هدايا وألعاب ومنتجات عملية</title>
+<meta name="description" content="حاجات حلوة تفرّح اللي بتحبهم وتسهّل يومك. اختار اللي يعجبك وابعت طلبك على واتساب.">
+<meta property="og:title" content="بهجة">
+<meta property="og:description" content="هدايا، ألعاب، ترفيه ومنتجات عملية">
+<meta property="og:image" content="hero.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <h1>بهجة</h1>
+  <p class="sub">هدايا، ألعاب، ترفيه ومنتجات عملية</p>
+  <img src="hero.jpg" alt="علبة هدية بشريطة حمراء ومعاها دراع ألعاب وكونفيتي" width="1000" height="750">
+</header>
+<main>
+  <p class="notice">صور المنتجات هتتضاف قريب. الأسعار بالجنيه المصري.</p>
+  <h2>اختار من الأقسام</h2>
+  <div id="cats" class="cats" role="group" aria-label="الأقسام"></div>
+  <div id="grid" class="grid"></div>
+
+  <h2>اطلب دلوقتي</h2>
+  <section id="order">
+    <p id="empty">لسه ما اخترتش حاجة. زوّد المنتجات اللي عايزها وهيظهر طلبك هنا.</p>
+    <div id="summary" hidden>
+      <ul id="lines"></ul>
+      <div class="total"><span>الإجمالي</span><b id="total"></b></div>
+      <pre id="msg"></pre>
+      <div class="actions">
+        <a id="wa" class="btn primary" target="_blank" rel="noopener">ابعت الطلب على واتساب</a>
+        <button id="copy" type="button" class="btn">انسخ الطلب</button>
+      </div>
+    </div>
+    <p class="hint">الزرار بيفتح واتساب برسالة الطلب جاهزة. كمّل اسمك وعنوانك ورقمك وابعت. الأسعار والتوصيل بيتأكدوا معاك قبل تأكيد الطلب.</p>
+  </section>
+</main>
+<footer>بهجة</footer>
+<script src="app.js"></script>
+</body>
+</html>
