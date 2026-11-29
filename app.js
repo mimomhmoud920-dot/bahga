@@ -1,11 +1,13 @@
 // عدّل الرقم والمنتجات من هنا. الرقم بالصيغة الدولية بدون + (مصر: 20 ثم الرقم بدون الصفر).
+const SB_URL = 'https://iatbqbviyrorwqqroxkn.supabase.co';
+const SB_KEY = 'sb_publishable_ZsdFStD_0rGVlMv927hL2g_gZKw1rJv';
 const WHATSAPP = '201050951784';
 const CATS = [
   { v: 'all', l: 'الكل' }, { v: 'gifts', l: 'هدايا' }, { v: 'games', l: 'ألعاب' },
   { v: 'fun', l: 'ترفيه' }, { v: 'practical', l: 'عملية' },
 ];
 // image: اكتب اسم ملف الصورة (مثلاً 'images/shoe.jpg') بعد ما تحطها في فولدر images. سيبها null لو مفيش صورة.
-const PRODUCTS = [
+let PRODUCTS = [
   { id: 1, cat: 'practical', name: 'حامي الحذاء سيليكون ضد المطر', price: 230, image: null },
   { id: 2, cat: 'practical', name: 'شاحن سريع 120 وات USB-C', price: 391, image: null },
   { id: 3, cat: 'practical', name: 'شنطة حرارية لحفظ الأكل', price: 290, image: null },
@@ -59,6 +61,7 @@ function change(id, d) { qty[id] = Math.max(0, (qty[id] || 0) + d); renderGrid()
 
 function renderOrder() {
   const chosen = PRODUCTS.filter((p) => qty[p.id] > 0);
+  $('done').hidden = true;
   $('empty').hidden = chosen.length > 0;
   $('summary').hidden = chosen.length === 0;
   if (!chosen.length) return;
@@ -72,15 +75,83 @@ function renderOrder() {
     $('lines').appendChild(li);
   });
   $('total').textContent = money(total);
-  const msg = 'أهلاً بهجة، عايز أطلب:\n' +
-    chosen.map((p) => '- ' + p.name + ' × ' + qty[p.id] + ' = ' + money(p.price * qty[p.id])).join('\n') +
-    '\nالإجمالي: ' + money(total) + '\nالاسم:\nالعنوان:\nرقم التليفون:';
-  $('msg').textContent = msg;
+  const msg = orderText(chosen, total, '');
   $('wa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
-  $('copy').onclick = () => {
-    const done = () => { $('copy').textContent = 'اتنسخ'; setTimeout(() => { $('copy').textContent = 'انسخ الطلب'; }, 1500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(msg).then(done, () => {});
+}
+
+function orderText(chosen, total, id) {
+  return 'أهلاً بهجة، ' + (id ? 'أنا لسه عامل طلب رقم ' + id + ':' : 'عايز أطلب:') + '\n' +
+    chosen.map((p) => '- ' + p.name + ' × ' + qty[p.id] + ' = ' + money(p.price * qty[p.id])).join('\n') +
+    '\nالإجمالي: ' + money(total) + (id ? '' : '\nالاسم:\nالعنوان:\nرقم التليفون:');
+}
+
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+
+async function loadProducts() {
+  if (!sb) return;
+  const { data, error } = await sb.from('products').select('id,name,category,price,image').eq('active', true).order('id');
+  if (error || !data || !data.length) return;
+  PRODUCTS = data.map((p) => ({ id: p.id, cat: p.category, name: p.name, price: p.price, image: p.image }));
+  renderGrid(); renderOrder();
+}
+
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const chosen = PRODUCTS.filter((p) => qty[p.id] > 0);
+  if (!chosen.length || !sb) return;
+  $('send').disabled = true; $('err').hidden = true;
+  const { data, error } = await sb.rpc('place_order', {
+    p_name: $('f_name').value, p_phone: $('f_phone').value, p_address: $('f_addr').value,
+    p_items: chosen.map((p) => ({ id: p.id, qty: qty[p.id] })),
+  });
+  $('send').disabled = false;
+  if (error) { $('err').textContent = 'حصلت مشكلة، جرّب تاني أو ابعت الطلب على واتساب.'; $('err').hidden = false; return; }
+  const total = chosen.reduce((s, p) => s + p.price * qty[p.id], 0);
+  const msg = orderText(chosen, total, data);
+  $('oid').textContent = '#' + data;
+  $('wa2').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+  Object.keys(qty).forEach((k) => delete qty[k]);
+  renderGrid();
+  $('summary').hidden = true; $('empty').hidden = true; $('done').hidden = false;
+};
+
+// حساب العميل
+async function renderAcct() {
+  const box = $('acct');
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  const user = data.session && data.session.user;
+  box.innerHTML = '';
+  if (user) {
+    const s = document.createElement('span'); s.textContent = user.email;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'تسجيل خروج';
+    b.onclick = async () => { await sb.auth.signOut(); renderAcct(); };
+    box.append(s, b);
+    if (!$('f_name').value && user.user_metadata && user.user_metadata.name) $('f_name').value = user.user_metadata.name;
+    return;
+  }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'تسجيل الدخول / حساب جديد';
+  b.onclick = () => showAuth();
+  box.appendChild(b);
+}
+
+function showAuth() {
+  const box = $('acct');
+  box.innerHTML = '<form class="authf"><input id="a_email" type="email" required placeholder="الإيميل" autocomplete="email">' +
+    '<input id="a_pass" type="password" required minlength="6" placeholder="كلمة السر (6 حروف على الأقل)" autocomplete="current-password">' +
+    '<button class="btn primary" data-m="in" type="submit">دخول</button><button class="btn" data-m="up" type="submit">حساب جديد</button>' +
+    '<p id="a_err" class="err" hidden></p></form>';
+  const f = box.querySelector('form');
+  let mode = 'in';
+  f.querySelectorAll('button').forEach((x) => { x.onclick = () => { mode = x.dataset.m; }; });
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const em = $('a_email').value, pw = $('a_pass').value;
+    const r = mode === 'up' ? await sb.auth.signUp({ email: em, password: pw }) : await sb.auth.signInWithPassword({ email: em, password: pw });
+    if (r.error) { $('a_err').textContent = 'تعذّر: تأكد من الإيميل وكلمة السر.'; $('a_err').hidden = false; return; }
+    if (mode === 'up' && !r.data.session) { $('a_err').textContent = 'اتبعتلك إيميل تأكيد، افتحه وبعدين سجّل دخول.'; $('a_err').hidden = false; return; }
+    renderAcct();
   };
 }
 
-renderCats(); renderGrid(); renderOrder();
+renderCats(); renderGrid(); renderOrder(); renderAcct(); loadProducts();
