@@ -1,5 +1,6 @@
 :root { --ink:#251f21; --ink2:#585254; --teal:#2a9d8f; --line:#eae6e2; --bg:#fffdfa; }
 * { box-sizing: border-box; }
+html, body { overflow-x:hidden; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif; line-height:1.7; }
 .hero { text-align:center; padding:24px 20px 8px; max-width:1040px; margin:auto; }
 .hero h1 { font-size:44px; margin:0; color:var(--teal); }
@@ -19,7 +20,7 @@ h2 { font-size:22px; margin:28px 0 12px; }
 .tile.kitchen{background:#fde0da} .tile.bathroom{background:#d9efe9} .tile.fun{background:#fdf0c4} .tile.toys{background:#d9efe9} .tile.sports{background:#e4e8f3} .tile.care{background:#fde0da} .tile.gifts{background:#fdf0c4} .tile.electronics{background:#e4e8f3} .tile.bedding{background:#f4efec} .tile.men{background:#e4e8f3} .tile.women{background:#fde0da} .tile.shoes{background:#f4efec} .tile.bags{background:#fdf0c4} .tile.car{background:#d9efe9} .tile.baby{background:#fde0da}
 .catsec{margin-top:8px}
 .cattitle{font-size:20px;margin:24px 0 4px;color:var(--teal);border-bottom:2px solid var(--line);padding-bottom:6px}
-.stripwrap{overflow:hidden;margin:18px 0 4px}
+.stripwrap{overflow:hidden;max-width:100%;margin:18px 0 4px}
 #strip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:6px}
 #strip::-webkit-scrollbar{display:none}
 .stripitem{flex:0 0 auto;width:140px;border:1px solid var(--line);border-radius:14px;padding:8px;background:#fff;text-align:center}
