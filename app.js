@@ -34,6 +34,28 @@ let PRODUCTS = [
   { id: 10, cat: 'care', name: 'فرشاة شعر بالبخار', price: 454, image: null },
 ];
 
+const CAT_DESC = {
+  kitchen: 'أداة مطبخ عملية هتوفر عليك وقت ومجهود كل يوم.',
+  bathroom: 'منتج عملي للحمام بخامة كويسة وسعر مناسب.',
+  bedding: 'مفروشات مريحة بخامة ناعمة تعيش معاك.',
+  toys: 'لعبة ممتعة هتفرّح أي طفل.',
+  sports: 'عدة رياضية تساعدك تتمرن في البيت أو بره.',
+  care: 'منتج عناية شخصية عملي وسهل الاستخدام.',
+  electronics: 'منتج إلكتروني عملي بجودة كويسة.',
+  bags: 'شنطة عملية بخامة كويسة وشكل شيك.',
+  shoes: 'مريح وشيك ومناسب للاستخدام اليومي.',
+  men: 'قطعة رجالي بخامة كويسة وشكل مرتب.',
+  women: 'قطعة حريمي بخامة كويسة وشكل أنيق.',
+  baby: 'منتج عملي هيسهّل عليكي العناية بالبيبي.',
+  car: 'إكسسوار عملي لعربيتك.',
+  fun: 'منتج ممتع هيديك وقت حلو.',
+  gifts: 'هدية حلوة تناسب اللي بتحبهم.',
+};
+const cleanDesc = (p) => {
+  const d = (p.desc || '').trim();
+  if (!d || d.includes('#') || /angazny|maksib|taager|عمولة/i.test(d)) return CAT_DESC[p.cat] || 'منتج مختار بعناية بجودة كويسة.';
+  return d;
+};
 const money = (n) => n + ' جنيه';
 const catLabel = (v) => { const c = CATS.find((c) => c.v === v); return c ? c.l : v; };
 const qty = {};
@@ -79,11 +101,13 @@ function openModal(p) {
     '<button type="button" class="mclose" aria-label="اقفل">×</button>' +
     (p.image ? '<img class="mpic" src="' + p.image + '" alt="">' : '') +
     '<div class="mname"></div>' +
+    '<div class="mdesc"></div>' +
     '<div class="mprice">' + money(p.price) + '</div>' +
     '<div class="qty mqty"><button type="button" class="step" aria-label="قلّل">−</button><span>' + (qty[p.id] || 0) + '</span><button type="button" class="step" aria-label="زوّد">+</button></div>' +
     '<a class="btn primary mwa" target="_blank" rel="noopener">اطلبه على واتساب</a>' +
     '</div>';
   ov.querySelector('.mname').textContent = p.name;
+  ov.querySelector('.mdesc').textContent = cleanDesc(p);
   const [minus, plus] = ov.querySelectorAll('.step');
   minus.onclick = () => { change(p.id, -1); refreshModalQty(p); };
   plus.onclick = () => { change(p.id, 1); refreshModalQty(p); };
@@ -177,9 +201,9 @@ const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null
 
 async function loadProducts() {
   if (!sb) return;
-  const { data, error } = await sb.from('products').select('id,name,category,price,image').eq('active', true).order('id');
+  const { data, error } = await sb.from('products').select('id,name,category,price,image,description').eq('active', true).order('id');
   if (error || !data || !data.length) return;
-  PRODUCTS = data.map((p) => ({ id: p.id, cat: p.category, name: p.name, price: p.price, image: p.image }));
+  PRODUCTS = data.map((p) => ({ id: p.id, cat: p.category, name: p.name, price: p.price, image: p.image, desc: p.description }));
   renderStrip(); renderGrid(); renderOrder();
 }
 
