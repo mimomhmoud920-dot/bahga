@@ -111,7 +111,7 @@ function openModal(p) {
   const [minus, plus] = ov.querySelectorAll('.step');
   minus.onclick = () => { change(p.id, -1); refreshModalQty(p); };
   plus.onclick = () => { change(p.id, 1); refreshModalQty(p); };
-  ov.querySelector('.mwa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('أهلاً بهجة، عايز أطلب: ' + p.name + ' = ' + money(p.price));
+  ov.querySelector('.mwa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('أهلاً بهجة، عايز أطلب: ' + p.name + ' = ' + money(p.price) + (p.image ? '\nالصورة: ' + p.image : ''));
   ov.querySelector('.mclose').onclick = closeModal;
   ov.addEventListener('click', (e) => { if (e.target === ov) closeModal(); });
   document.body.appendChild(ov);
@@ -193,7 +193,7 @@ function renderOrder() {
 
 function orderText(chosen, total, id) {
   return 'أهلاً بهجة، ' + (id ? 'أنا لسه عامل طلب رقم ' + id + ':' : 'عايز أطلب:') + '\n' +
-    chosen.map((p) => '- ' + p.name + ' × ' + qty[p.id] + ' = ' + money(p.price * qty[p.id])).join('\n') +
+    chosen.map((p) => '- ' + p.name + ' × ' + qty[p.id] + ' = ' + money(p.price * qty[p.id]) + (p.image ? '\n  الصورة: ' + p.image : '')).join('\n') +
     '\nالإجمالي: ' + money(total) + (id ? '' : '\nالاسم:\nالعنوان:\nرقم التليفون:');
 }
 
