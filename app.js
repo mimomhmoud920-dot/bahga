@@ -52,7 +52,7 @@ const CAT_DESC = {
   gifts: 'هدية حلوة تناسب اللي بتحبهم.',
 };
 const cleanDesc = (p) => {
-  const d = (p.desc || '').trim();
+  const d = (p.desc || '').split('\n').filter((l) => !/^\[src:/.test(l.trim())).join('\n').trim();
   if (!d || d.includes('#') || /angazny|maksib|taager|عمولة/i.test(d)) return CAT_DESC[p.cat] || 'منتج مختار بعناية بجودة كويسة.';
   return d;
 };
@@ -107,7 +107,7 @@ function openModal(p) {
     '<a class="btn primary mwa" target="_blank" rel="noopener">اطلبه على واتساب</a>' +
     '</div>';
   ov.querySelector('.mname').textContent = p.name;
-  ov.querySelector('.mdesc').textContent = cleanDesc(p);
+  ov.querySelector('.mdesc').innerText = cleanDesc(p);
   const [minus, plus] = ov.querySelectorAll('.step');
   minus.onclick = () => { change(p.id, -1); refreshModalQty(p); };
   plus.onclick = () => { change(p.id, 1); refreshModalQty(p); };
