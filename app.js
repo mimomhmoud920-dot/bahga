@@ -3,25 +3,39 @@ const SB_URL = 'https://iatbqbviyrorwqqroxkn.supabase.co';
 const SB_KEY = 'sb_publishable_ZsdFStD_0rGVlMv927hL2g_gZKw1rJv';
 const WHATSAPP = '201050951784';
 const CATS = [
-  { v: 'all', l: 'الكل' }, { v: 'gifts', l: 'هدايا' }, { v: 'games', l: 'ألعاب' },
-  { v: 'fun', l: 'ترفيه' }, { v: 'practical', l: 'عملية' },
+  { v: 'all', l: 'الكل' },
+  { v: 'kitchen', l: 'المطبخ' },
+  { v: 'bathroom', l: 'الحمام' },
+  { v: 'bedding', l: 'مفروشات' },
+  { v: 'toys', l: 'ألعاب' },
+  { v: 'sports', l: 'رياضة' },
+  { v: 'care', l: 'عناية شخصية' },
+  { v: 'electronics', l: 'إلكترونيات' },
+  { v: 'bags', l: 'شنط' },
+  { v: 'shoes', l: 'أحذية' },
+  { v: 'men', l: 'رجالي' },
+  { v: 'women', l: 'حريمي' },
+  { v: 'baby', l: 'البيبي' },
+  { v: 'car', l: 'العربية' },
+  { v: 'fun', l: 'ترفيه' },
+  { v: 'gifts', l: 'هدايا' },
 ];
-// image: اكتب اسم ملف الصورة (مثلاً 'images/shoe.jpg') بعد ما تحطها في فولدر images. سيبها null لو مفيش صورة.
+// المنتجات بتتسحب من قاعدة البيانات. اللي تحت ده احتياطي لو النت فصل.
 let PRODUCTS = [
-  { id: 1, cat: 'practical', name: 'حامي الحذاء سيليكون ضد المطر', price: 230, image: null },
-  { id: 2, cat: 'practical', name: 'شاحن سريع 120 وات USB-C', price: 391, image: null },
-  { id: 3, cat: 'practical', name: 'شنطة حرارية لحفظ الأكل', price: 290, image: null },
-  { id: 4, cat: 'practical', name: 'جل العناية بالكعب', price: 350, image: null },
+  { id: 1, cat: 'kitchen', name: 'حامي الحذاء سيليكون ضد المطر', price: 230, image: null },
+  { id: 2, cat: 'electronics', name: 'شاحن سريع 120 وات USB-C', price: 391, image: null },
+  { id: 3, cat: 'kitchen', name: 'شنطة حرارية لحفظ الأكل', price: 290, image: null },
+  { id: 4, cat: 'care', name: 'جل العناية بالكعب', price: 350, image: null },
   { id: 5, cat: 'gifts', name: 'مجموعة صابون هدايا (4 أنواع)', price: 436, image: null },
-  { id: 6, cat: 'games', name: 'جهاز ألعاب فيديو بتوصيل التليفزيون', price: 308, image: null },
+  { id: 6, cat: 'toys', name: 'جهاز ألعاب فيديو بتوصيل التليفزيون', price: 308, image: null },
   { id: 7, cat: 'fun', name: 'سبيكر بلوتوث الدبدوب', price: 400, image: null },
   { id: 8, cat: 'fun', name: 'سبيكر بلوتوث رائد الفضاء', price: 400, image: null },
-  { id: 9, cat: 'gifts', name: 'رولر مساج', price: 400, image: null },
-  { id: 10, cat: 'practical', name: 'فرشاة شعر بالبخار', price: 454, image: null },
+  { id: 9, cat: 'care', name: 'رولر مساج', price: 400, image: null },
+  { id: 10, cat: 'care', name: 'فرشاة شعر بالبخار', price: 454, image: null },
 ];
 
 const money = (n) => n + ' جنيه';
-const catLabel = (v) => CATS.find((c) => c.v === v).l;
+const catLabel = (v) => { const c = CATS.find((c) => c.v === v); return c ? c.l : v; };
 const qty = {};
 let cat = 'all';
 const $ = (id) => document.getElementById(id);
@@ -37,24 +51,69 @@ function renderCats() {
   });
 }
 
+function card(p) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  const pic = p.image
+    ? '<img class="pic" loading="lazy" src="' + p.image + '" alt="' + p.name + '">'
+    : '<div class="pic tile ' + p.cat + '">' + catLabel(p.cat) + '</div>';
+  el.innerHTML = pic + '<div class="name"></div>' + (p.image ? '' : '<div class="soon">الصورة قريباً</div>') +
+    '<div class="price">' + money(p.price) + '</div>' +
+    '<div class="qty"><button type="button" class="step" aria-label="قلّل">−</button><span>' + (qty[p.id] || 0) +
+    '</span><button type="button" class="step" aria-label="زوّد">+</button></div>';
+  el.querySelector('.name').textContent = p.name;
+  const [minus, plus] = el.querySelectorAll('.step');
+  minus.onclick = () => change(p.id, -1);
+  plus.onclick = () => change(p.id, 1);
+  return el;
+}
+
 function renderGrid() {
   $('grid').innerHTML = '';
-  PRODUCTS.filter((p) => cat === 'all' || p.cat === cat).forEach((p) => {
-    const el = document.createElement('div');
-    el.className = 'card';
-    const pic = p.image
-      ? '<img class="pic" src="' + p.image + '" alt="' + p.name + '">'
-      : '<div class="pic tile ' + p.cat + '">' + catLabel(p.cat) + '</div>';
-    el.innerHTML = pic + '<div class="name"></div>' + (p.image ? '' : '<div class="soon">الصورة قريباً</div>') +
-      '<div class="price">' + money(p.price) + '</div>' +
-      '<div class="qty"><button type="button" class="step" aria-label="قلّل">−</button><span>' + (qty[p.id] || 0) +
-      '</span><button type="button" class="step" aria-label="زوّد">+</button></div>';
-    el.querySelector('.name').textContent = p.name;
-    const [minus, plus] = el.querySelectorAll('.step');
-    minus.onclick = () => change(p.id, -1);
-    plus.onclick = () => change(p.id, 1);
-    $('grid').appendChild(el);
+  if (cat !== 'all') {
+    const g = document.createElement('div');
+    g.className = 'grid';
+    PRODUCTS.filter((p) => p.cat === cat).forEach((p) => g.appendChild(card(p)));
+    $('grid').appendChild(g);
+    return;
+  }
+  CATS.filter((c) => c.v !== 'all').forEach((c) => {
+    const items = PRODUCTS.filter((p) => p.cat === c.v);
+    if (!items.length) return;
+    const sec = document.createElement('section');
+    sec.className = 'catsec';
+    const h = document.createElement('h3');
+    h.className = 'cattitle';
+    h.textContent = c.l + ' (' + items.length + ')';
+    const g = document.createElement('div');
+    g.className = 'grid';
+    items.forEach((p) => g.appendChild(card(p)));
+    sec.append(h, g);
+    $('grid').appendChild(sec);
   });
+}
+
+// الشريط المتحرك فوق: بيلف على المنتجات لوحده، ويقف لما تمسكه بصباعك أو الماوس
+let stripTimer = null;
+function renderStrip() {
+  const box = $('strip');
+  if (!box) return;
+  box.innerHTML = '';
+  const picks = PRODUCTS.filter((p) => p.image);
+  const loop = picks.concat(picks);
+  loop.forEach((p) => {
+    const el = document.createElement('div');
+    el.className = 'stripitem';
+    el.innerHTML = '<img loading="lazy" src="' + p.image + '" alt="' + p.name + '"><div class="sname"></div><div class="sprice">' + money(p.price) + '</div>';
+    el.querySelector('.sname').textContent = p.name;
+    box.appendChild(el);
+  });
+  if (stripTimer) clearInterval(stripTimer);
+  stripTimer = setInterval(() => {
+    if (box.scrollLeft + box.clientWidth >= box.scrollWidth - 2) box.scrollLeft = 0;
+    else box.scrollLeft += 1;
+  }, 30);
+  ['pointerdown', 'touchstart', 'mouseenter'].forEach((ev) => box.addEventListener(ev, () => { if (stripTimer) { clearInterval(stripTimer); stripTimer = null; } }, { once: true }));
 }
 
 function change(id, d) { qty[id] = Math.max(0, (qty[id] || 0) + d); renderGrid(); renderOrder(); }
@@ -92,7 +151,7 @@ async function loadProducts() {
   const { data, error } = await sb.from('products').select('id,name,category,price,image').eq('active', true).order('id');
   if (error || !data || !data.length) return;
   PRODUCTS = data.map((p) => ({ id: p.id, cat: p.category, name: p.name, price: p.price, image: p.image }));
-  renderGrid(); renderOrder();
+  renderStrip(); renderGrid(); renderOrder();
 }
 
 $('form').onsubmit = async (e) => {
@@ -154,4 +213,4 @@ function showAuth() {
   };
 }
 
-renderCats(); renderGrid(); renderOrder(); renderAcct(); loadProducts();
+renderCats(); renderStrip(); renderGrid(); renderOrder(); renderAcct(); loadProducts();
