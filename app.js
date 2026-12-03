@@ -65,8 +65,36 @@ function card(p) {
   const [minus, plus] = el.querySelectorAll('.step');
   minus.onclick = () => change(p.id, -1);
   plus.onclick = () => change(p.id, 1);
+  el.onclick = (e) => { if (e.target.closest('.step')) return; openModal(p); };
   return el;
 }
+
+// نافذة المنتج: دوس على أي منتج يفتح صورته وتفاصيله
+function openModal(p) {
+  closeModal();
+  const ov = document.createElement('div');
+  ov.className = 'modal';
+  ov.id = 'modal';
+  ov.innerHTML = '<div class="mbox" role="dialog">' +
+    '<button type="button" class="mclose" aria-label="اقفل">×</button>' +
+    (p.image ? '<img class="mpic" src="' + p.image + '" alt="">' : '') +
+    '<div class="mname"></div>' +
+    '<div class="mprice">' + money(p.price) + '</div>' +
+    '<div class="qty mqty"><button type="button" class="step" aria-label="قلّل">−</button><span>' + (qty[p.id] || 0) + '</span><button type="button" class="step" aria-label="زوّد">+</button></div>' +
+    '<a class="btn primary mwa" target="_blank" rel="noopener">اطلبه على واتساب</a>' +
+    '</div>';
+  ov.querySelector('.mname').textContent = p.name;
+  const [minus, plus] = ov.querySelectorAll('.step');
+  minus.onclick = () => { change(p.id, -1); refreshModalQty(p); };
+  plus.onclick = () => { change(p.id, 1); refreshModalQty(p); };
+  ov.querySelector('.mwa').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('أهلاً بهجة، عايز أطلب: ' + p.name + ' = ' + money(p.price));
+  ov.querySelector('.mclose').onclick = closeModal;
+  ov.addEventListener('click', (e) => { if (e.target === ov) closeModal(); });
+  document.body.appendChild(ov);
+}
+
+function refreshModalQty(p) { const s = document.querySelector('#modal .mqty span'); if (s) s.textContent = qty[p.id] || 0; }
+function closeModal() { const m = $('modal'); if (m) m.remove(); }
 
 function renderGrid() {
   $('grid').innerHTML = '';
@@ -106,6 +134,7 @@ function renderStrip() {
     el.className = 'stripitem';
     el.innerHTML = '<img loading="lazy" src="' + p.image + '" alt="' + p.name + '"><div class="sname"></div><div class="sprice">' + money(p.price) + '</div>';
     el.querySelector('.sname').textContent = p.name;
+    el.onclick = () => openModal(p);
     box.appendChild(el);
   });
   if (stripTimer) clearInterval(stripTimer);
