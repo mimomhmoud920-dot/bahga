@@ -24,7 +24,7 @@ html, body { overflow-x:hidden; }
 body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif; line-height:1.7; transition:background .3s, color .3s; }
 
 /* الهيدر الجديد */
-.hero { max-width:1040px; margin:auto; padding:20px 20px 4px; position:relative; }
+.hero { max-width:1040px; margin:auto; padding:70px 20px 4px; position:relative; }
 .herocard {
   position:relative; overflow:hidden; border-radius:28px; padding:52px 24px 44px; text-align:center;
   background:linear-gradient(135deg, var(--hero1), var(--hero2)); color:#fff; box-shadow:var(--shadow);
