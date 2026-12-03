@@ -266,4 +266,25 @@ function showAuth() {
   };
 }
 
+
+// مظاهر الموقع
+const THEMES = [['light','☀️'],['dark','🌙'],['rose','🌸'],['ocean','🌊']];
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const b = $('themebtn');
+  if (b) b.textContent = THEMES[(THEMES.findIndex((x) => x[0] === t) + 1) % THEMES.length][1];
+  try { localStorage.setItem('bahga-theme', t); } catch (e) {}
+}
+(function initTheme() {
+  let t = 'light';
+  try { t = localStorage.getItem('bahga-theme') || 'light'; } catch (e) {}
+  if (!THEMES.some((x) => x[0] === t)) t = 'light';
+  applyTheme(t);
+  const b = $('themebtn');
+  if (b) b.onclick = () => {
+    const cur = document.documentElement.dataset.theme || 'light';
+    applyTheme(THEMES[(THEMES.findIndex((x) => x[0] === cur) + 1) % THEMES.length][0]);
+  };
+})();
+
 renderCats(); renderStrip(); renderGrid(); renderOrder(); renderAcct(); loadProducts();
