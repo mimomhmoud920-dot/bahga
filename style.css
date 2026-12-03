@@ -59,3 +59,4 @@ footer { text-align:center; color:var(--ink2); padding:20px; }
 .mprice{color:var(--teal);font-weight:700;font-size:17px}
 .mqty{justify-content:center;gap:20px;margin:14px 0}
 .mwa{width:100%}
+.mdesc{font-size:14px;color:var(--ink2);margin:6px 0}
