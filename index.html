@@ -3,39 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e8577">
 <title>بهجة | هدايا وألعاب ومنتجات عملية</title>
-<meta name="description" content="حاجات حلوة تفرّح اللي بتحبهم وتسهّل يومك. اختار اللي يعجبك وابعت طلبك على واتساب.">
+<meta name="description" content="بهجة: هدايا وألعاب ومنتجات عملية بأسعار مناسبة. اختار اللي يعجبك وابعت طلبك على واتساب.">
 <meta property="og:title" content="بهجة">
 <meta property="og:description" content="هدايا، ألعاب، ترفيه ومنتجات عملية">
-<link rel="stylesheet" href="style.css?v=8">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e8577'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23ffffff' font-family='Tahoma,sans-serif'%3E%D8%A8%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://iatbqbviyrorwqqroxkn.supabase.co" crossorigin>
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
-<header class="hero">
-  <div class="herocard">
-    <span class="sparkle s1">✦</span><span class="sparkle s2">✧</span><span class="sparkle s3">✦</span><span class="sparkle s4">✧</span>
-    <h1>بهجة</h1>
-    <p class="sub">هدايا، ألعاب، ترفيه ومنتجات عملية — كل اللي يفرّحك في مكان واحد</p>
-  </div>
-</header>
-<button id="themebtn" type="button" aria-label="غيّر المظهر">🌙</button>
-<div id="acct" class="acct"></div>
-<main>
-  <p class="notice">اختار من أقسام المتجر، والأسعار بالجنيه المصري.</p>
-  <div class="stripwrap"><div id="strip" aria-label="منتجات مميزة"></div></div>
-  <h2>اختار من الأقسام</h2>
-  <div id="cats" class="cats" role="group" aria-label="الأقسام"></div>
-  <div id="grid"></div>
 
-  <h2>اطلب دلوقتي</h2>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="بهجة">بهجة</a>
+  <div class="searchwrap">
+    <input id="q" type="search" inputmode="search" placeholder="دوّر على منتج" aria-label="ابحث في المتجر" autocomplete="off">
+  </div>
+  <button id="acctbtn" class="iconbtn" type="button" aria-label="حسابي">👤</button>
+  <button id="themebtn" class="iconbtn" type="button" aria-label="غيّر المظهر">🌙</button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="herocard">
+      <h1>بهجة</h1>
+      <p class="sub">هدايا وألعاب ومنتجات عملية</p>
+      <p class="heroline"><span id="pcount">344</span> منتج في المتجر — الأسعار بالجنيه المصري</p>
+    </div>
+  </section>
+
+  <div class="catwrap"><div id="cats" class="cats" role="group" aria-label="الأقسام"></div></div>
+
+  <p id="count" class="count" hidden></p>
+  <div id="grid" class="gridwrap"></div>
+  <p id="nores" class="nores" hidden>مفيش منتجات بالاسم ده. جرّب كلمة تانية أو اختار من الأقسام.</p>
+
   <section id="order">
-    <p id="empty">لسه ما اخترتش حاجة. زوّد المنتجات اللي عايزها وهيظهر طلبك هنا.</p>
+    <h2>طلبك</h2>
+    <p id="empty" class="notice">لسه ما اخترتش حاجة. دوس على أي منتج وزوّده وهتلاقي طلبك هنا.</p>
     <div id="summary" hidden>
       <ul id="lines"></ul>
       <div class="total"><span>الإجمالي</span><b id="total"></b></div>
       <form id="form" class="form">
         <label>الاسم<input id="f_name" required minlength="2" autocomplete="name"></label>
         <label>رقم التليفون<input id="f_phone" required minlength="8" inputmode="tel" autocomplete="tel"></label>
-        <label>العنوان بالتفصيل<textarea id="f_addr" required minlength="5" rows="3" autocomplete="street-address"></textarea></label>
+        <label>العنوان بالتفصيل<textarea id="f_addr" required minlength="5" rows="3" autocomplete="street-address" placeholder="المحافظة، المدينة، الشارع، رقم العمارة"></textarea></label>
         <button id="send" class="btn primary" type="submit">تأكيد الطلب</button>
         <p id="err" class="err" hidden></p>
       </form>
@@ -48,11 +61,21 @@
       <p>رقم طلبك: <b id="oid"></b></p>
       <a id="wa2" class="btn primary" target="_blank" rel="noopener">كلّمنا على واتساب لتأكيد الطلب</a>
     </div>
-    <p class="hint">الأسعار والتوصيل بيتأكدوا معاك قبل تأكيد الطلب.</p>
+    <p class="hint">الأسعار والتوصيل بيتأكدوا معاك على واتساب قبل تنفيذ الطلب.</p>
   </section>
 </main>
-<footer>بهجة</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js?v=6"></script>
+
+<footer>
+  <p>بهجة — هدايا وألعاب ومنتجات عملية</p>
+  <p class="footlinks"><a href="admin.html">صفحة الطلبات</a></p>
+</footer>
+
+<div id="cartbar" class="cartbar" hidden>
+  <span class="cbtext"><b id="cbc">0</b> منتج — <b id="cbt">0</b> جنيه</span>
+  <button id="cbbtn" class="btn primary" type="button">كمّل الطلب</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>
