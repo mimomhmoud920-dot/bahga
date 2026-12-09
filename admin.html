@@ -5,46 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>بهجة | الطلبات</title>
-<link rel="stylesheet" href="style.css">
-<style>body{padding:16px;max-width:720px;margin:auto}.o{border:1px solid #eee;border-radius:12px;padding:12px;margin:12px 0;background:#fff}.o h3{margin:0 0 6px}.o select{font:inherit;padding:6px}</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e8577'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23ffffff' font-family='Tahoma,sans-serif'%3E%D8%A8%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=9">
+<style>
+  body{padding:14px;max-width:760px;margin:auto}
+  h1{font-size:22px;margin:6px 0 14px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:20px;color:var(--accent)}
+  .stat span{font-size:12px;color:var(--ink2)}
+  .o{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:var(--card)}
+  .o h3{margin:0 0 6px;font-size:16px}
+  .o .meta{font-size:13px;color:var(--ink2)}
+  .o select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+</style>
 </head>
 <body>
-<h1>طلبات بهجة</h1>
+<h1>لوحة بهجة</h1>
 <form id="login" class="authf">
   <input id="e" type="email" required placeholder="الإيميل" autocomplete="username">
   <input id="p" type="password" required placeholder="كلمة السر" autocomplete="current-password">
   <button class="btn primary" type="submit">دخول</button>
   <p id="err" class="err" hidden></p>
 </form>
+
 <div id="app" hidden>
-  <p><button id="out" class="link" type="button">تسجيل خروج</button> <button id="re" class="link" type="button">تحديث</button></p>
+  <div class="bar">
+    <button id="re" class="btn" type="button">تحديث</button>
+    <button id="out" class="link" type="button">تسجيل خروج</button>
+  </div>
+  <div id="stats" class="stats" hidden>
+    <div class="stat"><b id="v_total">0</b><span>زيارات المتجر (الإجمالي)</span></div>
+    <div class="stat"><b id="v_today">0</b><span>زيارات النهاردة</span></div>
+    <div class="stat"><b id="v_days">0</b><span>يوم فيه زيارات</span></div>
+  </div>
+  <h2>الطلبات</h2>
   <div id="list"></div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb = window.supabase.createClient('https://iatbqbviyrorwqqroxkn.supabase.co', 'sb_publishable_ZsdFStD_0rGVlMv927hL2g_gZKw1rJv');
 const $ = (i) => document.getElementById(i);
 const ST = { new: 'جديد', confirmed: 'اتأكد', shipped: 'اتشحن', done: 'اتسلّم', canceled: 'ملغي' };
+const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+
+async function loadStats() {
+  const { data, error } = await sb.rpc('visit_stats');
+  if (error || !data) return;
+  $('v_total').textContent = fmt(data.total);
+  $('v_today').textContent = fmt(data.today);
+  $('v_days').textContent = fmt(data.days);
+  $('stats').hidden = false;
+}
+
 async function load() {
   const { data, error } = await sb.from('orders').select('*, order_items(*)').order('id', { ascending: false });
-  if (error) { $('login').hidden = false; $('app').hidden = true; $('err').textContent = 'الحساب ده مش مسموح له يشوف الطلبات.'; $('err').hidden = false; return; }
+  if (error) {
+    $('login').hidden = false; $('app').hidden = true;
+    $('err').textContent = 'الحساب ده مش مسموح له يشوف الطلبات.';
+    $('err').hidden = false;
+    return;
+  }
   $('login').hidden = true; $('app').hidden = false;
-  const L = $('list'); L.innerHTML = '';
-  if (!data.length) L.textContent = 'مفيش طلبات لسه.';
+  loadStats();
+  const L = $('list');
+  L.innerHTML = '';
+  if (!data.length) { L.textContent = 'مفيش طلبات لسه.'; return; }
   data.forEach((o) => {
     const d = document.createElement('div'); d.className = 'o';
-    const h = document.createElement('h3'); h.textContent = '#' + o.id + ' - ' + o.name + ' - ' + o.total + ' جنيه';
-    const m = document.createElement('div'); m.textContent = o.phone + ' | ' + o.address + ' | ' + new Date(o.created_at).toLocaleString('ar-EG');
+    const h = document.createElement('h3');
+    h.textContent = '#' + o.id + ' — ' + o.name + ' — ' + o.total + ' جنيه';
+    const m = document.createElement('div'); m.className = 'meta';
+    m.textContent = o.phone + ' | ' + o.address + ' | ' + new Date(o.created_at).toLocaleString('ar-EG');
     const u = document.createElement('ul');
-    o.order_items.forEach((i) => { const li = document.createElement('li'); li.textContent = i.name + ' × ' + i.qty + ' = ' + (i.price * i.qty); u.appendChild(li); });
+    o.order_items.forEach((i) => {
+      const li = document.createElement('li');
+      li.textContent = i.name + ' × ' + i.qty + ' = ' + (i.price * i.qty);
+      u.appendChild(li);
+    });
     const s = document.createElement('select');
-    Object.keys(ST).forEach((k) => { const op = document.createElement('option'); op.value = k; op.textContent = ST[k]; if (k === o.status) op.selected = true; s.appendChild(op); });
+    Object.keys(ST).forEach((k) => {
+      const op = document.createElement('option');
+      op.value = k; op.textContent = ST[k];
+      if (k === o.status) op.selected = true;
+      s.appendChild(op);
+    });
     s.onchange = async () => { await sb.from('orders').update({ status: s.value }).eq('id', o.id); };
-    const w = document.createElement('a'); w.className = 'btn'; w.target = '_blank'; w.rel = 'noopener'; w.textContent = 'واتساب العميل';
-    w.href = 'https://wa.me/' + o.phone.replace(/\D/g, '').replace(/^0/, '20');
-    d.append(h, m, u, s, ' ', w); L.appendChild(d);
+    const w = document.createElement('a');
+    w.className = 'btn'; w.target = '_blank'; w.rel = 'noopener';
+    w.textContent = 'واتساب العميل';
+    w.href = 'https://wa.me/' + String(o.phone || '').replace(/\D/g, '').replace(/^0/, '20');
+    d.append(h, m, u, s, ' ', w);
+    L.appendChild(d);
   });
 }
+
 $('login').onsubmit = async (e) => {
   e.preventDefault(); $('err').hidden = true;
   const r = await sb.auth.signInWithPassword({ email: $('e').value, password: $('p').value });
