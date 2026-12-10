@@ -23,12 +23,6 @@ const CATS = [
   { v: 'gifts', l: 'هدايا' },
 ];
 
-const CAT_ICON = {
-  kitchen: '🍳', bathroom: '🚿', bedding: '🛏️', toys: '🧸', sports: '🏋️', care: '🧴',
-  electronics: '🔌', bags: '👜', shoes: '👟', men: '👔', women: '👗', baby: '🍼',
-  car: '🚗', fun: '🎈', gifts: '🎁',
-};
-
 const CAT_DESC = {
   kitchen: 'أداة مطبخ عملية هتوفر عليك وقت ومجهود كل يوم.',
   bathroom: 'منتج عملي للحمام بخامة كويسة وسعر مناسب.',
@@ -81,8 +75,6 @@ const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null
 const THEMES = [['light', '☀️'], ['dark', '🌙'], ['rose', '🌸'], ['ocean', '🌊']];
 function applyTheme(t) {
   document.documentElement.dataset.theme = t;
-  const b = $('themebtn');
-  if (b) b.textContent = THEMES[(THEMES.findIndex((x) => x[0] === t) + 1) % THEMES.length][1];
   try { localStorage.setItem('bahga-theme', t); } catch (e) {}
 }
 (function initTheme() {
@@ -119,7 +111,7 @@ function renderCats() {
 /* ---------- الكارت ---------- */
 function tile(p) {
   const t = el('div', 'tile');
-  t.appendChild(el('div', 'tico', CAT_ICON[p.cat] || '🎁'));
+  t.appendChild(el('div', 'tico', catLabel(p.cat)));
   t.appendChild(el('div', null, 'الصورة قريباً'));
   return t;
 }
@@ -173,6 +165,7 @@ function renderResults() {
   const g = $('grid');
   g.innerHTML = '';
   const q = norm(state.q);
+  document.body.classList.toggle('filtered', !!q || state.cat !== 'all');
 
   if (q) {
     const hits = state.products.filter((p) => norm(p.name).includes(q));
@@ -205,8 +198,8 @@ function renderResults() {
     if (!items.length) return;
     const sec = el('section', 'catsec');
     const head = el('div', 'sechead');
-    head.appendChild(el('h3', null, (CAT_ICON[c.v] ? CAT_ICON[c.v] + ' ' : '') + c.l));
-    const more = el('button', 'link', 'شوف الكل (' + items.length + ')');
+    head.appendChild(el('h3', null, c.l + ' (' + items.length + ')'));
+    const more = el('button', 'link', 'شوف الكل');
     more.type = 'button';
     more.onclick = () => {
       state.cat = c.v;
@@ -415,6 +408,11 @@ function render() {
     t = setTimeout(() => { state.q = q.value; renderResults(); }, 180);
   });
   $('cbbtn').onclick = () => $('order').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      document.body.classList.toggle('atorder', e.isIntersecting);
+    }, { threshold: 0.12 }).observe($('order'));
+  }
   $('acctbtn').onclick = openAcct;
   $('form').onsubmit = submitOrder;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeModal(); const a = $('acctmodal'); if (a) a.remove(); } });
