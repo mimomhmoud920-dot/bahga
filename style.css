@@ -184,3 +184,11 @@ h2 { font-size:20px; margin:0 0 10px; }
 
 footer { text-align:center; color:var(--ink2); font-size:13px; padding:24px 12px 12px; }
 .footlinks a { color:var(--ink2); }
+
+/* شاشات كبيرة: الأقسام تلف بدل ما تتقطع */
+@media (min-width:760px){
+  .cats { flex-wrap:wrap; overflow-x:visible; }
+  .searchwrap { max-width:560px; }
+  #acctbtn { margin-inline-start:auto; }
+  .catwrap { padding-bottom:4px; }
+}
