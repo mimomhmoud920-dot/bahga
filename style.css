@@ -26,6 +26,7 @@
 }
 
 * { box-sizing:border-box; }
+[hidden] { display:none !important; }
 html { -webkit-text-size-adjust:100%; }
 body {
   margin:0; padding-bottom:80px; background:var(--bg); color:var(--ink);
@@ -58,6 +59,8 @@ h1,h2,h3 { line-height:1.35; }
 /* الهيدر */
 main { max-width:1060px; margin:auto; padding:0 12px 24px; }
 .hero { padding:12px 0 4px; }
+body.filtered .hero { display:none; }
+body.atorder .cartbar { display:none !important; }
 .herocard {
   border-radius:20px; padding:22px 18px; text-align:center; color:#fff;
   background:linear-gradient(135deg,var(--hero1),var(--hero2)); box-shadow:var(--shadow);
@@ -97,7 +100,7 @@ main { max-width:1060px; margin:auto; padding:0 12px 24px; }
   width:100%; aspect-ratio:1/1; display:flex; flex-direction:column; gap:4px;
   align-items:center; justify-content:center; color:var(--ink2); font-size:13px; text-align:center; padding:6px;
 }
-.tile .tico { font-size:26px; }
+.tile .tico { font-size:22px; opacity:.75; }
 .name { font-size:14px; font-weight:700; line-height:1.45; height:2.9em; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .price { color:var(--accent); font-weight:800; font-size:15px; }
 .qty { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:6px; }
@@ -147,7 +150,7 @@ main { max-width:1060px; margin:auto; padding:0 12px 24px; }
 }
 .btn.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
 .btn[disabled] { opacity:.6; }
-#order { margin-top:28px; }
+#order { margin-top:28px; scroll-margin-top:112px; }
 h2 { font-size:20px; margin:0 0 10px; }
 .notice { background:var(--accent-soft); border-radius:12px; padding:12px 14px; color:var(--ink2); font-size:14px; }
 #lines { list-style:none; padding:0; margin:0 0 6px; }
